@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase";
 import { rateLimit } from "@/lib/server-auth";
+import { sendNewsletterConfirmationEmail } from "@/lib/email";
+import { createNewsletterToken } from "@/lib/newsletter-token";
 
 export async function POST(request: NextRequest) {
   try {
@@ -21,6 +23,27 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Doppia conferma: prima mandiamo un'email con un link firmato,
+    // l'indirizzo entra in lista solo quando la persona clicca.
+    let confirmationSent = false;
+    try {
+      const { e, t } = createNewsletterToken(email);
+      const confirmUrl = `${request.nextUrl.origin}/api/newsletter/confirm?e=${e}&t=${encodeURIComponent(t)}`;
+      confirmationSent = await sendNewsletterConfirmationEmail(email, confirmUrl);
+    } catch (err) {
+      console.error("Newsletter confirmation error:", err);
+    }
+
+    if (confirmationSent) {
+      return NextResponse.json(
+        { success: true, pending: true, message: "Ti abbiamo scritto: conferma dall'email per completare l'iscrizione." },
+        { status: 202 }
+      );
+    }
+
+    // Se l'invio email non è disponibile, il modulo continua a funzionare come prima
+    // (così nessuna iscrizione va persa) e lo segnaliamo nei log.
+    console.warn("Newsletter: email di conferma non inviata, iscrizione diretta");
     const { error } = await supabaseAdmin
       .from("newsletter_subscribers")
       .upsert({ email }, { onConflict: "email" });

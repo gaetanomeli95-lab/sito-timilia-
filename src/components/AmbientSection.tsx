@@ -79,29 +79,6 @@ const chapters = [
   },
 ];
 
-const doughs = [
-  {
-    number: "01",
-    name: "Contemporaneo",
-    desc: "Soffice, alveolato, fragrante. Un impasto che nasce dal tempo e da una lunga fermentazione.",
-  },
-  {
-    number: "02",
-    name: "Crusta",
-    desc: "Più sottile, croccante e diretta. Il morso cambia, l’identità Timilia rimane.",
-  },
-  {
-    number: "03",
-    name: "Rotondo in casseruola",
-    desc: "Soffice e morbido, lievitato con cura per una struttura uniforme e una consistenza setosa.",
-  },
-  {
-    number: "04",
-    name: "Senza glutine",
-    desc: "Un percorso dedicato di ricerca: non un’alternativa di serie B, ma una pizza con una propria identità.",
-  },
-];
-
 const reveal = {
   hidden: { opacity: 0, y: 28 },
   visible: { opacity: 1, y: 0 },
@@ -117,7 +94,7 @@ export default function AmbientSection() {
   const activeVisual = chapters[activeChapter];
 
   return (
-    <section id="ambient" className="relative bg-[#080807] text-foreground">
+    <section id="ambient" className="relative isolate overflow-x-clip bg-[#080807] text-foreground">
       <div
         className="ambient-real-backdrop pointer-events-none sticky top-0 z-0 h-[100svh] -mb-[100svh] overflow-hidden"
         aria-hidden="true"
@@ -126,7 +103,6 @@ export default function AmbientSection() {
           src="/images/experience-bg-mobile.webp"
           alt=""
           fill
-          priority
           className="object-cover object-center lg:hidden"
           sizes="100vw"
         />
@@ -134,7 +110,6 @@ export default function AmbientSection() {
           src="/images/experience-bg-desktop.webp"
           alt=""
           fill
-          priority
           className="hidden object-cover object-center lg:block"
           sizes="100vw"
         />
@@ -280,39 +255,6 @@ export default function AmbientSection() {
             ))}
           </div>
         </div>
-
-        <motion.div
-          variants={reveal}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.22 }}
-          transition={transition}
-          className="mt-14 border-y border-white/10 py-14 md:mt-20 md:py-20"
-        >
-          <div className="mb-9 max-w-3xl md:mb-12">
-            <span className="text-[10px] font-medium uppercase tracking-[0.34em] text-gold md:text-xs">
-              Quattro modi di vivere l&apos;impasto
-            </span>
-            <h3 className="mt-5 text-3xl font-light tracking-[-0.02em] text-white md:text-5xl">
-              Scegli quale esperienza di pizza vivere.
-            </h3>
-          </div>
-
-          <div className="grid gap-px overflow-hidden rounded-[1.75rem] border border-white/10 bg-white/10 sm:grid-cols-2 xl:grid-cols-4">
-            {doughs.map((dough) => (
-              <div
-                key={dough.name}
-                className="group min-h-[17rem] bg-[#0b0a08]/95 p-6 transition-colors duration-500 hover:bg-[#14100c] md:p-7"
-              >
-                <span className="font-mono text-[10px] tracking-[0.22em] text-gold/58">{dough.number}</span>
-                <h4 className="mt-12 text-xl font-light leading-tight text-white md:text-2xl">{dough.name}</h4>
-                <p className="mt-4 text-sm font-light leading-relaxed text-white/48 transition-colors duration-500 group-hover:text-white/64">
-                  {dough.desc}
-                </p>
-              </div>
-            ))}
-          </div>
-        </motion.div>
 
         <motion.div
           initial={{ opacity: 0, y: 28 }}

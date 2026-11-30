@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { createPortal } from "react-dom";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/dist/ScrollTrigger";
 
@@ -48,7 +47,6 @@ const smooth = (value: number) => {
 };
 
 export default function BufalinaScrollAssembly() {
-  const [mountNode, setMountNode] = useState<HTMLElement | null>(null);
   const [progress, setProgress] = useState(0);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -58,54 +56,7 @@ export default function BufalinaScrollAssembly() {
   const progressRef = useRef(0);
 
   useEffect(() => {
-    const images = Array.from(document.querySelectorAll<HTMLImageElement>("img"));
-    const bufalinaImage = images.find((image) =>
-      image.alt.toLowerCase().includes("pizza a bufalina di timilia"),
-    );
-
-    if (!bufalinaImage) return;
-
-    const storyGrid = bufalinaImage.closest("div.grid") as HTMLElement | null;
-    const mediaColumn = storyGrid?.children?.[0] as HTMLElement | undefined;
-    const copyColumn = storyGrid?.children?.[1] as HTMLElement | undefined;
-    const originalVisual = mediaColumn?.firstElementChild as HTMLElement | null;
-
-    if (!storyGrid || !mediaColumn || !copyColumn || !originalVisual) return;
-
-    const previous = {
-      gridAlignItems: storyGrid.style.alignItems,
-      mediaAlignSelf: mediaColumn.style.alignSelf,
-      copyPosition: copyColumn.style.position,
-      copyTop: copyColumn.style.top,
-      copyAlignSelf: copyColumn.style.alignSelf,
-      visualDisplay: originalVisual.style.display,
-    };
-
-    storyGrid.style.alignItems = "start";
-    mediaColumn.style.alignSelf = "stretch";
-    originalVisual.style.display = "none";
-
-    const desktop = window.matchMedia("(min-width: 1024px)").matches;
-    if (desktop) {
-      copyColumn.style.position = "sticky";
-      copyColumn.style.top = "18vh";
-      copyColumn.style.alignSelf = "start";
-    }
-
-    setMountNode(mediaColumn);
-
-    return () => {
-      storyGrid.style.alignItems = previous.gridAlignItems;
-      mediaColumn.style.alignSelf = previous.mediaAlignSelf;
-      copyColumn.style.position = previous.copyPosition;
-      copyColumn.style.top = previous.copyTop;
-      copyColumn.style.alignSelf = previous.copyAlignSelf;
-      originalVisual.style.display = previous.visualDisplay;
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!mountNode || !scrubRef.current || !videoRef.current) return;
+    if (!scrubRef.current || !videoRef.current) return;
 
     gsap.registerPlugin(ScrollTrigger);
 
@@ -166,7 +117,7 @@ export default function BufalinaScrollAssembly() {
       video.removeEventListener("loadedmetadata", onMetadata);
       scrollTrigger.kill();
     };
-  }, [mountNode]);
+  }, []);
 
   const stage = useMemo(
     () => STAGES.find((item) => progress >= item.from && progress < item.to) ?? STAGES[STAGES.length - 1],
@@ -175,9 +126,7 @@ export default function BufalinaScrollAssembly() {
 
   const reveal = smooth((progress - 0.885) / 0.115);
 
-  if (!mountNode) return null;
-
-  return createPortal(
+  return (
     <div ref={scrubRef} className="relative h-[210vh] w-full sm:h-[240vh] lg:h-[340vh]">
       <div className="sticky top-[5svh] flex h-[90svh] w-full items-center justify-center sm:top-[6svh] sm:h-[88svh] lg:top-[8svh] lg:h-[84svh]">
         <div
@@ -199,8 +148,12 @@ export default function BufalinaScrollAssembly() {
             aria-label="Ingredienti della A Bufalina che si assemblano durante lo scroll"
           />
 
+          {/* Immagine finale sincronizzata con il video: già in WebP leggero */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/images/menu-story/bufalina.png"
+            src="/images/menu-story/bufalina.webp"
+            loading="lazy"
+            decoding="async"
             alt="Pizza A Bufalina di Timilia: salsa di pomodorino siccagno, bufala DOP, pomodorino confit, olio EVO e basilico"
             className="pointer-events-none absolute inset-0 h-full w-full object-contain"
             style={{
@@ -240,7 +193,6 @@ export default function BufalinaScrollAssembly() {
           </div>
         </div>
       </div>
-    </div>,
-    mountNode,
+    </div>
   );
 }

@@ -139,32 +139,17 @@ body {
   mix-blend-mode: screen;
 }
 
-/* Esperienza Timilia: the artwork is now rendered as real Next/Image elements
-   inside AmbientSection. These rules only neutralize the previous CSS experiments. */
-#ambient {
-  position: relative;
-  isolation: isolate;
-  background: #080807 !important;
+/* Nessun elemento decorativo (bagliori, sfumature) deve allargare la pagina:
+   su iPhone e Android la pagina scivolava di lato e il menu finiva tagliato.
+   "clip" (a differenza di "hidden") non rompe gli elementi sticky. */
+html,
+body {
+  overflow-x: clip;
 }
 
-#ambient::before {
-  content: none !important;
-  display: none !important;
-}
-
-#ambient > .ambient-real-backdrop {
-  z-index: 0 !important;
-  opacity: 1 !important;
-}
-
-#ambient > .ambient-atmosphere {
-  z-index: 1 !important;
-  opacity: 1 !important;
-}
-
-/* The four-dough showcase has been intentionally removed from the homepage flow. */
-#ambient > .relative.z-10 > .mt-14.border-y {
-  display: none !important;
+/* Intro già vista in questa visita: non la mostriamo neanche per un istante */
+html.intro-seen [data-logo-intro] {
+  display: none;
 }
 
 @media (max-width: 767px) {

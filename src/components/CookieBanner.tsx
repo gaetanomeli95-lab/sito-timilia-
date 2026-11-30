@@ -48,7 +48,7 @@ export default function CookieBanner() {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 100 }}
           transition={{ duration: 0.4, ease: "easeOut" }}
-          className="fixed bottom-0 left-0 right-0 z-[100] p-4"
+          className="fixed bottom-0 left-0 right-0 z-[90] p-4"
         >
           <div className="max-w-3xl mx-auto rounded-2xl border border-gold/15 bg-[#111111]/95 backdrop-blur-md p-5 sm:p-6 shadow-2xl">
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">

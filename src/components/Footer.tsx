@@ -68,7 +68,7 @@ export default function Footer() {
                 <Facebook size={18} strokeWidth={1.5} />
               </a>
               <a
-                href="https://www.google.com/search?sca_esv=9bf71fb085e6e221&sxsrf=ANbL-n5C1BswKzsh3MMfqFXnxA1UNs61fQ:1780736562454&q=timilia+palermo+&si=AL3DRZEsmMGCryMMFSHJ3StBhOdZ2-6yYkXd_doETEE1OR-qOeW-wBQrQSO9Tzvsyb0OqkQRCd8oqW9LtAYlf_3blnonTBUENV_DfNg4K3pmZNELuaQWlHQ%3D&uds=ALYpb_k6otuSYDT1zFYqBpNGDSzKyH7hSZ0tf_YL8wbw4Ic3MJViW4bMqzma7H6DSYEb3U8r_lKXMCfMliyiQfGaZ8GYLUYrv2EP9sH63xUiBs4Cgyy-GHo&sa=X&ved=2ahUKEwiRl_nRoPKUAxWYnP0HHdOJBgkQ3PALegQIGhAE&biw=1920&bih=957&dpr=1"
+                href="https://www.google.com/search?q=Timilia+Pizzeria+Palermo"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-10 h-10 border border-white/10 flex items-center justify-center text-foreground/50 hover:text-gold hover:border-gold/30 transition-colors"
@@ -149,12 +149,12 @@ export default function Footer() {
             </h3>
             <div className="space-y-3">
               {[
-                { label: "Home", href: "#hero" },
-                { label: "Tera", href: "#tera" },
+                { label: "Home", href: "/#hero" },
+                { label: "Tera", href: "/#tera" },
                 { label: "La Pizza", href: "/la-nostra-pizza" },
-                { label: "Recensioni", href: "#recensioni" },
+                { label: "Recensioni", href: "/#recensioni" },
                 { label: "FAQ", href: "/faq" },
-                { label: "Contatti", href: "#contatti" },
+                { label: "Contatti", href: "/#contatti" },
               ].map((link) => (
                 <a
                   key={link.href}

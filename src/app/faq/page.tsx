@@ -13,7 +13,7 @@ const faqs = [
   },
   {
     q: "Si può prenotare un tavolo?",
-    a: "Non accettiamo prenotazioni. Il turno è unico e i posti sono limiti, vi consigliamo di arrivare con un po' di anticipo soprattutto nei weekend.",
+    a: "Non accettiamo prenotazioni. Il turno è unico e i posti sono limitati, vi consigliamo di arrivare con un po' di anticipo soprattutto nei weekend.",
   },
   {
     q: "Avete opzioni senza glutine?",

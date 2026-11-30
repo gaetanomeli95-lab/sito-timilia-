@@ -27,6 +27,7 @@ export default function LogoIntro({ initiallyVisible }: LogoIntroProps) {
     } catch {
       // Storage is optional.
     }
+    document.documentElement.classList.add("intro-seen");
     setVisible(false);
   }, []);
 
@@ -86,8 +87,24 @@ export default function LogoIntro({ initiallyVisible }: LogoIntroProps) {
       // Show intro when storage is unavailable.
     }
 
+    document.documentElement.classList.remove("intro-seen");
     setPhase("gate");
     setVisible(true);
+
+    // Su computer e reti veloci pre-carichiamo il film; sui telefoni con
+    // risparmio dati o rete lenta lo scarichiamo solo se si preme "Inizia".
+    try {
+      const connection = (navigator as Navigator & {
+        connection?: { saveData?: boolean; effectiveType?: string };
+      }).connection;
+      const slowOrSaving =
+        connection?.saveData === true || /(^|-)2g|3g/.test(connection?.effectiveType ?? "");
+      if (!slowOrSaving && window.matchMedia("(min-width: 768px)").matches && videoRef.current) {
+        videoRef.current.preload = "auto";
+      }
+    } catch {
+      // ignora
+    }
   }, [initiallyVisible]);
 
   useEffect(() => {
@@ -132,6 +149,7 @@ export default function LogoIntro({ initiallyVisible }: LogoIntroProps) {
       role="dialog"
       aria-modal="true"
       aria-label="Ingresso nel mondo TIMILIA"
+      data-logo-intro
       className="fixed inset-0 z-[100] min-h-[100svh] overflow-hidden bg-black text-white"
       initial={{ opacity: 1 }}
       animate={{ opacity: phase === "leaving" ? 0 : 1 }}
@@ -141,7 +159,7 @@ export default function LogoIntro({ initiallyVisible }: LogoIntroProps) {
         ref={videoRef}
         src={VIDEO_URL}
         poster="/images/logo-timilia-original.jpg"
-        preload="auto"
+        preload="metadata"
         playsInline
         controls={false}
         onTimeUpdate={revealEnding}
@@ -207,6 +225,19 @@ export default function LogoIntro({ initiallyVisible }: LogoIntroProps) {
                   </span>
                   Inizia
                 </motion.button>
+              ) : null}
+
+              {!videoError ? (
+                <motion.button
+                  type="button"
+                  onClick={enterSite}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.45, delay: reduceMotion ? 0 : 0.5 }}
+                  className="mt-6 px-3 py-3 text-[0.68rem] font-medium uppercase tracking-[0.24em] text-white/55 underline decoration-white/25 underline-offset-8 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+                >
+                  Entra senza video
+                </motion.button>
               ) : (
                 <div className="mt-8 flex flex-col items-center gap-4">
                   <p className="max-w-md text-xs leading-relaxed tracking-[0.08em] text-white/45">
@@ -243,7 +274,7 @@ export default function LogoIntro({ initiallyVisible }: LogoIntroProps) {
           <button
             type="button"
             onClick={enterSite}
-            className="absolute right-5 top-5 z-30 text-[0.58rem] uppercase tracking-[0.24em] text-white/50 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 sm:right-7 sm:top-7"
+            className="absolute right-5 top-5 z-30 -m-3 p-3 text-[0.58rem] uppercase tracking-[0.24em] text-white/50 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 sm:right-7 sm:top-7"
           >
             Salta intro
           </button>

@@ -53,11 +53,11 @@ DROP POLICY IF EXISTS "customers_select_own" ON customers;
 CREATE POLICY "customers_select_own" ON customers
   FOR SELECT USING (auth_id = auth.uid());
 
+-- Nessuna regola UPDATE per il browser: i profili si modificano solo
+-- tramite le API del server (service_role). Vedi supabase_security_fix.sql.
 DROP POLICY IF EXISTS "customers_update_own" ON customers;
-CREATE POLICY "customers_update_own" ON customers
-  FOR UPDATE USING (auth_id = auth.uid());
 
--- Note: INSERT and DELETE on customers are handled via service_role (server-side only)
+-- Note: INSERT, UPDATE and DELETE on customers are handled via service_role (server-side only)
 -- The anon key cannot insert/delete directly
 
 -- ORDERS: users can read only their own orders

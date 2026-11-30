@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useRef, type ReactNode } from "react";
+import BufalinaScrollAssembly from "@/components/BufalinaScrollAssembly";
 import {
   motion,
   useReducedMotion,
@@ -124,7 +125,7 @@ function LightPanel({
           aria-hidden
           className="pointer-events-none absolute inset-x-0 bottom-0 h-56 opacity-[0.34] mix-blend-multiply md:h-72"
           style={{
-            backgroundImage: "url('/images/menu-story/timilia-stencil.png')",
+            backgroundImage: "url('/images/menu-story/timilia-stencil.webp')",
             backgroundSize: "cover",
             backgroundPosition: "center bottom",
             WebkitMaskImage:
@@ -219,7 +220,7 @@ function Prologue() {
         aria-hidden
         className="pointer-events-none absolute inset-x-0 bottom-0 h-44 opacity-[0.30] mix-blend-multiply md:h-60"
         style={{
-          backgroundImage: "url('/images/menu-story/timilia-stencil.png')",
+          backgroundImage: "url('/images/menu-story/timilia-stencil.webp')",
           backgroundSize: "cover",
           backgroundPosition: "center bottom",
           WebkitMaskImage:
@@ -291,14 +292,24 @@ function Prologue() {
 function PizzaInStory({
   pizza,
   align = "left",
+  media,
 }: {
   pizza: PizzaMoment;
   align?: "left" | "right";
+  /** Contenuto animato al posto della foto (es. la Bufalina che si compone scorrendo) */
+  media?: ReactNode;
 }) {
   return (
-    <div className="mt-20 grid items-center gap-10 md:mt-28 lg:grid-cols-2 lg:gap-16">
-      <Reveal className={align === "right" ? "lg:order-2" : ""}>
-        {/* La foto si fonde con la carta: bordi dissolti, niente cornici */}
+    <div
+      className={`mt-20 grid gap-10 md:mt-28 lg:grid-cols-2 lg:gap-16 ${
+        media ? "items-start" : "items-center"
+      }`}
+    >
+      <Reveal
+        className={`${align === "right" ? "lg:order-2" : ""} ${media ? "self-stretch" : ""}`}
+      >
+        {media ?? (
+        /* La foto si fonde con la carta: bordi dissolti, niente cornici */
         <Parallax
           amount={30}
           className={`relative mx-auto w-full ${
@@ -320,9 +331,14 @@ function PizzaInStory({
             />
           </div>
         </Parallax>
+        )}
       </Reveal>
 
-      <div className={align === "right" ? "lg:order-1" : ""}>
+      <div
+        className={`${align === "right" ? "lg:order-1" : ""} ${
+          media ? "lg:sticky lg:top-[18vh] lg:self-start" : ""
+        }`}
+      >
         <Reveal>
           <p className="text-[10px] font-medium uppercase tracking-[0.34em] text-[#9c7231] md:text-xs">
             {pizza.eyebrow}
@@ -611,7 +627,7 @@ function ChapterThree() {
           </div>
 
           {/* A Bufalina: acqua, farina, pomodoro, mozzarella — la tesi in una pizza */}
-          <PizzaInStory pizza={bufalina} align="right" />
+          <PizzaInStory pizza={bufalina} align="right" media={<BufalinaScrollAssembly />} />
 
           {/* Camurria: la qualità decisa prima del forno arriva anche dopo */}
           <PizzaInStory pizza={camurria} align="left" />

@@ -7,6 +7,7 @@ export default function NewsletterSignup() {
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [successMessage, setSuccessMessage] = useState("Iscrizione completata!");
   const [error, setError] = useState("");
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -27,6 +28,7 @@ export default function NewsletterSignup() {
         return;
       }
 
+      setSuccessMessage(data.pending ? "Controlla la tua email per confermare." : "Iscrizione completata!");
       setSuccess(true);
       setEmail("");
     } catch {
@@ -40,7 +42,7 @@ export default function NewsletterSignup() {
     return (
       <div className="flex items-center gap-2 text-gold/80 text-xs font-light">
         <CheckCircle size={14} strokeWidth={1.5} />
-        <span>Iscrizione completata!</span>
+        <span>{successMessage}</span>
       </div>
     );
   }
@@ -56,6 +58,8 @@ export default function NewsletterSignup() {
           required
           className="w-full pl-9 pr-3 py-2 bg-white/[0.03] border border-white/10 rounded-lg text-foreground text-xs font-light focus:border-gold/30 focus:outline-none transition-colors"
           placeholder="Email per la newsletter"
+          aria-label="Email per la newsletter"
+          autoComplete="email"
         />
       </div>
       {error && <p className="text-red-400/70 text-xs">{error}</p>}

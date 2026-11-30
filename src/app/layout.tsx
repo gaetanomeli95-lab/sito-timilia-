@@ -36,7 +36,7 @@ export const metadata: Metadata = {
     siteName: "TIMILIA",
     url: "https://pizzeriatimilia.com",
     images: [{
-      url: "/images/hero-iniziale-desktop.png",
+      url: "/images/og-timilia.jpg",
       width: 1200,
       height: 630,
       alt: "TIMILIA – Pizza di Sicilia, Palermo",
@@ -46,7 +46,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "TIMILIA – Pizza di Sicilia | Pizzeria Palermo",
     description: "Tradizione siciliana contemporanea. Pizza senza glutine TERA. Via Maqueda 221, Palermo.",
-    images: ["/images/hero-iniziale-desktop.png"],
+    images: ["/images/og-timilia.jpg"],
   },
   robots: {
     index: true,
@@ -93,7 +93,17 @@ export default function RootLayout({
     <html
       lang="it"
       className={`${outfit.variable} h-full antialiased`}
+      suppressHydrationWarning
     >
+      <head>
+        {/* Chi ha già visto l'intro in questa visita non deve vederla lampeggiare */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{if(sessionStorage.getItem('timilia_intro_seen')&&!/[?&]intro=1/.test(location.search))document.documentElement.classList.add('intro-seen')}catch(e){}",
+          }}
+        />
+      </head>
       <body className="min-h-full flex flex-col bg-background text-foreground">
         <GoogleTranslateScript />
         <script
