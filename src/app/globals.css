@@ -83,6 +83,12 @@ body {
   mask-composite: intersect;
 }
 
+/* Indicatore "Scorri" nella hero */
+@keyframes scroll-hint {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(7px); }
+}
+
 /* TERA in Home: il trailer dei capitoli */
 @keyframes tera-progress {
   from { transform: scaleX(0); }

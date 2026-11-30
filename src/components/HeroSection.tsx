@@ -129,11 +129,9 @@ export default function HeroSection() {
           className="absolute bottom-6 right-6 z-10 hidden items-center gap-3 text-[9px] uppercase tracking-[0.25em] text-white/35 md:flex lg:right-10"
         >
           <span>Scorri</span>
-          <motion.span
-            animate={reduceMotion ? undefined : { y: [0, 7, 0] }}
-            transition={{ repeat: Infinity, duration: 1.8, ease: "easeInOut" }}
-            className="block h-9 w-px bg-gradient-to-b from-gold/70 to-transparent"
-          />
+          {/* Stessa oscillazione di prima, ma in CSS: gira sulla scheda video
+              e non occupa il processore a ogni fotogramma per tutta la pagina */}
+          <span className="block h-9 w-px bg-gradient-to-b from-gold/70 to-transparent animate-[scroll-hint_1.8s_ease-in-out_infinite] motion-reduce:animate-none" />
         </motion.div>
       </section>
 

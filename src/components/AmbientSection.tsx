@@ -15,6 +15,7 @@ const chapters = [
     image: "/images/ambient-experience.png",
     imageAlt: "Atmosfera di Timilia nel centro storico di Palermo",
     imagePosition: "center",
+    cardPosition: "12% center",
     visualLabel: "Via Maqueda 221 · Palermo",
   },
   {
@@ -27,6 +28,7 @@ const chapters = [
     image: "/images/menu-hero.jpg",
     imageAlt: "Pizza e impasto Timilia",
     imagePosition: "center",
+    cardPosition: "45% center",
     visualLabel: "Farina · ricerca · impasto",
   },
   {
@@ -39,6 +41,7 @@ const chapters = [
     image: "/images/tera-experience.png",
     imageAlt: "Ricerca, farina e lavorazione dell'impasto Timilia",
     imagePosition: "center",
+    cardPosition: "85% center",
     visualLabel: "Tempo · fermentazione · lavorazione",
   },
   {
@@ -51,6 +54,7 @@ const chapters = [
     image: "/images/ambient-experience-2.png",
     imageAlt: "Dettagli e atmosfera della sala Timilia",
     imagePosition: "center",
+    cardPosition: "30% center",
     visualLabel: "Voci · tavoli · energia",
   },
   {
@@ -63,6 +67,7 @@ const chapters = [
     image: "/images/brand-details.png",
     imageAlt: "Dettagli dell'identità visiva e materica Timilia",
     imagePosition: "center",
+    cardPosition: "0% center",
     visualLabel: "Identità · materia · Sicilia",
   },
   {
@@ -75,6 +80,7 @@ const chapters = [
     image: "/images/ambient-experience.png",
     imageAlt: "Esperienza Timilia nel cuore di Palermo",
     imagePosition: "center",
+    cardPosition: "60% center",
     visualLabel: "Crescere · sperimentare · migliorare",
   },
 ];
@@ -158,26 +164,28 @@ export default function AmbientSection() {
               transition={transition}
               className="relative h-full overflow-hidden rounded-[2rem] border border-white/10 bg-white/[0.025] shadow-[0_40px_120px_rgba(0,0,0,0.42)]"
             >
-              <AnimatePresence initial={false} mode="sync">
-                <motion.div
-                  key={activeVisual.image}
-                  initial={reduceMotion ? { opacity: 1 } : { opacity: 0, scale: 1.025 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={reduceMotion ? { duration: 0 } : { duration: 0.7, ease: "easeOut" }}
-                  className="absolute inset-0"
+              {/* Tutte le foto restano caricate una sopra l'altra e cambia solo la
+                  trasparenza: niente immagini che si caricano o si decodificano
+                  mentre si scorre (era una causa degli scatti). */}
+              {chapters.map((chapter, index) => (
+                <div
+                  key={chapter.title}
+                  aria-hidden={index !== activeChapter}
+                  className={`absolute inset-0 ${
+                    reduceMotion ? "" : "transition-[opacity,transform] duration-700 ease-out"
+                  } ${index === activeChapter ? "opacity-100 scale-100" : "opacity-0 scale-[1.025]"}`}
                 >
                   <Image
-                    src={activeVisual.image}
-                    alt={activeVisual.imageAlt}
+                    src={chapter.image}
+                    alt={index === activeChapter ? chapter.imageAlt : ""}
                     fill
                     loading="lazy"
                     className="object-cover"
-                    style={{ objectPosition: activeVisual.imagePosition }}
-                    sizes="44vw"
+                    style={{ objectPosition: chapter.cardPosition }}
+                    sizes="(min-width: 1024px) 150vh, 100vw"
                   />
-                </motion.div>
-              </AnimatePresence>
+                </div>
+              ))}
               <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.02),rgba(5,5,5,0.14)_48%,rgba(5,5,5,0.82)_100%)]" />
               <div className="absolute inset-x-0 bottom-0 z-10 p-8">
                 <AnimatePresence mode="wait" initial={false}>

@@ -34,6 +34,8 @@ function AnimatedNumber({ target, suffix = "", trigger }: { target: number; suff
 export default function FounderSection() {
   const ref = useRef<HTMLElement>(null);
   const isInView = useInView(ref, { once: true, margin: "-100px" });
+  // I bagliori si muovono solo quando la sezione è sullo schermo
+  const glowActive = useInView(ref, { margin: "200px" });
 
   const { scrollYProgress } = useScroll({
     target: ref,
@@ -65,17 +67,21 @@ export default function FounderSection() {
       }}
     >
       {/* Ambient warm glows */}
+      {/* Bagliori caldi: il gradiente è già sfumato, quindi niente filtro blur
+          (pesantissimo da ridisegnare a ogni fotogramma, a occhio non cambia nulla) */}
       <motion.div
-        className="absolute top-1/3 -left-32 w-[600px] h-[600px] rounded-full blur-[160px] pointer-events-none"
+        className="absolute top-1/3 -left-32 w-[600px] h-[600px] rounded-full pointer-events-none will-change-transform"
         style={{ background: "radial-gradient(circle, rgba(201,169,98,0.09) 0%, transparent 65%)" }}
-        animate={{ opacity: [0.3, 0.6, 0.3], x: [0, 30, 0] }}
-        transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
+        initial={{ opacity: 0.3, x: 0 }}
+        animate={glowActive ? { opacity: [0.3, 0.6, 0.3], x: [0, 30, 0] } : { opacity: 0.3, x: 0 }}
+        transition={glowActive ? { duration: 12, repeat: Infinity, ease: "easeInOut" } : { duration: 0 }}
       />
       <motion.div
-        className="absolute bottom-1/4 -right-32 w-[500px] h-[500px] rounded-full blur-[150px] pointer-events-none"
+        className="absolute bottom-1/4 -right-32 w-[500px] h-[500px] rounded-full pointer-events-none will-change-transform"
         style={{ background: "radial-gradient(circle, rgba(180,100,60,0.07) 0%, transparent 65%)" }}
-        animate={{ opacity: [0.2, 0.5, 0.2], x: [0, -20, 0] }}
-        transition={{ duration: 14, repeat: Infinity, ease: "easeInOut", delay: 2 }}
+        initial={{ opacity: 0.2, x: 0 }}
+        animate={glowActive ? { opacity: [0.2, 0.5, 0.2], x: [0, -20, 0] } : { opacity: 0.2, x: 0 }}
+        transition={glowActive ? { duration: 14, repeat: Infinity, ease: "easeInOut", delay: 2 } : { duration: 0 }}
       />
 
       {/* Top + bottom decorative lines */}
