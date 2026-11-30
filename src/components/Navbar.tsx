@@ -38,14 +38,48 @@ export default function Navbar() {
   }, []);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setAuthUser(session?.user ?? null);
-    });
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      setAuthUser(session?.user ?? null);
-    });
-    return () => subscription.unsubscribe();
+    // L'area clienti è un extra: se Supabase non è configurato o non risponde,
+    // il menu e il resto del sito devono funzionare lo stesso.
+    let unsubscribe: (() => void) | undefined;
+    try {
+      supabase.auth
+        .getSession()
+        .then(({ data: { session } }) => setAuthUser(session?.user ?? null))
+        .catch(() => setAuthUser(null));
+      const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+        setAuthUser(session?.user ?? null);
+      });
+      unsubscribe = () => subscription.unsubscribe();
+    } catch (error) {
+      console.warn("Area clienti non disponibile:", error);
+    }
+    return () => unsubscribe?.();
   }, []);
+
+  // Menu mobile aperto: la pagina sotto non scorre e Esc lo chiude
+  useEffect(() => {
+    if (!menuOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [menuOpen]);
+
+  // Si chiude da solo se lo schermo diventa abbastanza largo per il menu desktop.
+  // Sotto i 1100px il menu desktop non ci sta (logo e voci si toccano): si usa quello a tendina.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const mq = window.matchMedia("(min-width: 1100px)");
+    const onChange = () => mq.matches && setMenuOpen(false);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, [menuOpen]);
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 50);
@@ -56,14 +90,15 @@ export default function Navbar() {
   // Save active section to localStorage when it changes
   useEffect(() => {
     if (activeSection && window.location.pathname === "/") {
-      localStorage.setItem('timilia_active_section', activeSection);
+      try { sessionStorage.setItem('timilia_active_section', activeSection); } catch { /* storage opzionale */ }
     }
   }, [activeSection]);
 
   // Restore scroll to saved section when returning to homepage
   useEffect(() => {
     if (window.location.pathname === "/") {
-      const savedSection = localStorage.getItem('timilia_active_section');
+      let savedSection: string | null = null;
+      try { savedSection = sessionStorage.getItem('timilia_active_section'); } catch { /* storage opzionale */ }
       if (savedSection && savedSection !== "hero") {
         const element = document.getElementById(savedSection);
         if (element) {
@@ -112,7 +147,11 @@ export default function Navbar() {
   };
 
   const handleLogout = async () => {
-    await supabase.auth.signOut();
+    try {
+      await supabase.auth.signOut();
+    } catch {
+      // ignora: l'utente viene comunque disconnesso dall'interfaccia
+    }
     setAuthUser(null);
     setUserMenuOpen(false);
     router.push("/");
@@ -132,7 +171,7 @@ export default function Navbar() {
         transition={{ duration: 1, ease: "easeOut" }}
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-700 ${
           scrolled || !isHomePage
-            ? "bg-background/95 md:bg-background/90 md:backdrop-blur-xl border-b border-white/[0.06]"
+            ? "bg-background/95 min-[1100px]:bg-background/90 min-[1100px]:backdrop-blur-xl border-b border-white/[0.06]"
             : "bg-transparent"
         }`}
       >
@@ -151,7 +190,7 @@ export default function Navbar() {
               </span>
             </a>
 
-            <div className="hidden md:flex items-center gap-8">
+            <div className="hidden min-[1100px]:flex items-center gap-8">
               {navLinks.map((link) => {
                 const isActive =
                   link.type === "anchor" && activeSection === link.href.replace("#", "");
@@ -175,7 +214,7 @@ export default function Navbar() {
               })}
             </div>
 
-            <div className="hidden md:flex items-center gap-3 ml-2 pl-6 border-l border-white/10">
+            <div className="hidden min-[1100px]:flex items-center gap-3 ml-2 pl-6 border-l border-white/10">
               <LanguageSelector />
               {authUser ? (
                 <div className="relative">
@@ -239,8 +278,9 @@ export default function Navbar() {
 
             <button
               onClick={() => setMenuOpen(!menuOpen)}
-              className={`md:hidden text-foreground p-2 ${menuOpen ? "opacity-0 pointer-events-none" : "opacity-100"} transition-opacity`}
-              aria-label="Toggle menu"
+              className={`min-[1100px]:hidden text-foreground p-2 ${menuOpen ? "opacity-0 pointer-events-none" : "opacity-100"} transition-opacity`}
+              aria-label="Apri il menu"
+              aria-expanded={menuOpen}
             >
               <MenuIcon size={24} />
             </button>
@@ -255,16 +295,19 @@ export default function Navbar() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.3 }}
-            className="fixed inset-0 z-[60] bg-background/98 backdrop-blur-xl flex flex-col items-center justify-center md:hidden"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Menu"
+            className="fixed inset-0 z-[60] overflow-y-auto overscroll-contain bg-background/98 backdrop-blur-xl min-[1100px]:hidden"
           >
             <button
               onClick={() => setMenuOpen(false)}
-              className="absolute top-6 right-6 text-foreground p-2"
-              aria-label="Close menu"
+              className="absolute top-6 right-6 z-10 text-foreground p-2"
+              aria-label="Chiudi il menu"
             >
               <X size={28} />
             </button>
-            <div className="flex flex-col items-center gap-8">
+            <div className="flex min-h-full flex-col items-center justify-center gap-8 landscape:max-lg:gap-4 landscape:max-lg:py-14">
               {navLinks.map((link, i) => {
                 const isActive =
                   link.type === "anchor" && activeSection === link.href.replace("#", "");
@@ -276,7 +319,7 @@ export default function Navbar() {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: i * 0.08 }}
-                    className={`text-2xl tracking-[0.2em] uppercase transition-colors relative ${
+                    className={`text-2xl landscape:max-lg:text-lg tracking-[0.2em] uppercase transition-colors relative ${
                       isActive ? "text-gold" : "text-foreground hover:text-gold"
                     }`}
                   >

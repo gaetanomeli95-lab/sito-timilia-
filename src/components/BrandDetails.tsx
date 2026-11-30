@@ -22,7 +22,6 @@ export default function BrandDetails() {
           fill
           className="object-cover object-center"
           sizes="100vw"
-          priority
         />
       </motion.div>
     </section>

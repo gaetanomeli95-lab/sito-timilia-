@@ -10,7 +10,7 @@ export default function WhatsAppFloat() {
       rel="noopener noreferrer"
       whileHover={{ scale: 1.08 }}
       whileTap={{ scale: 0.95 }}
-      className="fixed bottom-8 right-6 z-30 w-14 h-14 rounded-full bg-gold text-background flex items-center justify-center shadow-lg shadow-gold/20 hover:bg-gold-light transition-colors"
+      className="fixed bottom-[max(2rem,calc(env(safe-area-inset-bottom)+1rem))] right-[max(1.5rem,env(safe-area-inset-right))] z-30 w-14 h-14 rounded-full bg-gold text-background flex items-center justify-center shadow-lg shadow-gold/20 hover:bg-gold-light transition-colors"
       aria-label="Chat WhatsApp"
     >
       <svg

@@ -2,23 +2,51 @@
 
 import { useEffect } from "react";
 
+/**
+ * Google Translate viene caricato SOLO se il visitatore ha scelto una lingua
+ * diversa dall'italiano (cookie "googtrans" impostato dal LanguageSelector).
+ * Chi naviga in italiano non scarica nulla da Google: pagina più leggera,
+ * niente script di terze parti e niente controlli continui sulla pagina.
+ */
+function wantsTranslation(): boolean {
+  return /googtrans=\/it\/[a-zA-Z-]+/.test(document.cookie);
+}
+
 export default function GoogleTranslateScript() {
   useEffect(() => {
-    // Define the callback globally
-    (window as any).googleTranslateElementInit = () => {
+    if (!wantsTranslation()) return;
+
+    type TranslateWindow = Window & {
+      googleTranslateElementInit?: () => void;
+      google?: {
+        translate?: {
+          TranslateElement: {
+            new (options: Record<string, unknown>, elementId: string): unknown;
+            InlineLayout: { SIMPLE: unknown };
+          };
+        };
+      };
+    };
+    const w = window as TranslateWindow;
+
+    w.googleTranslateElementInit = () => {
       try {
-        new (window as any).google.translate.TranslateElement({
-          pageLanguage: "it",
-          includedLanguages: "it,en,fr,es,de,ja,zh-CN,ar,ru,pt",
-          layout: (window as any).google.translate.TranslateElement.InlineLayout.SIMPLE,
-          autoDisplay: false,
-        }, "google_translate_element");
-      } catch (e) {
+        const TranslateElement = w.google?.translate?.TranslateElement;
+        if (!TranslateElement) return;
+        new TranslateElement(
+          {
+            pageLanguage: "it",
+            includedLanguages: "it,en,fr,es,de,ja,zh-CN,ar,ru,pt",
+            layout: TranslateElement.InlineLayout.SIMPLE,
+            autoDisplay: false,
+          },
+          "google_translate_element",
+        );
+      } catch {
         // ignore
       }
     };
 
-    // Inject the script if not already present
     if (!document.getElementById("google-translate-script-src")) {
       const script = document.createElement("script");
       script.id = "google-translate-script-src";
@@ -27,39 +55,28 @@ export default function GoogleTranslateScript() {
       document.head.appendChild(script);
     }
 
-    // MutationObserver to remove the Google Translate top bar iframe
-    const observer = new MutationObserver(() => {
-      // Remove the banner iframe
-      document.querySelectorAll("iframe.goog-te-banner-frame").forEach((el) => el.remove());
-      // Remove the skip translation banner div
-      document.querySelectorAll(".goog-te-banner-frame").forEach((el) => el.remove());
-      // Remove any iframe directly inserted at top of body
-      document.querySelectorAll("body > iframe").forEach((el) => {
-        if (el.className && el.className.includes("goog-te")) el.remove();
-      });
-      // Reset body top if Google set it
+    // Google inserisce una barra in cima alla pagina: la togliamo.
+    // Osserviamo solo i figli diretti del body (non ogni animazione della pagina).
+    const cleanUp = () => {
+      document.querySelectorAll("body > iframe.goog-te-banner-frame, body > .goog-te-banner-frame").forEach((el) => el.remove());
       if (document.body.style.top) document.body.style.top = "";
-    });
-
-    observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["style", "class"] });
-
-    // Also check periodically
-    const interval = setInterval(() => {
-      document.querySelectorAll("iframe.goog-te-banner-frame").forEach((el) => el.remove());
-      document.querySelectorAll(".goog-te-banner-frame").forEach((el) => el.remove());
-      if (document.body.style.top) document.body.style.top = "";
-    }, 500);
+    };
+    const observer = new MutationObserver(cleanUp);
+    observer.observe(document.body, { childList: true });
+    const stopTimer = window.setTimeout(() => observer.disconnect(), 15_000);
 
     return () => {
       observer.disconnect();
-      clearInterval(interval);
+      window.clearTimeout(stopTimer);
     };
   }, []);
 
   return (
     <>
       <div id="google_translate_element" style={{ display: "none" }} />
-      <style dangerouslySetInnerHTML={{ __html: `
+      <style
+        dangerouslySetInnerHTML={{
+          __html: `
         .goog-te-banner-frame { display: none !important; }
         .goog-te-gadget { display: none !important; }
         .goog-logo-link { display: none !important; }
@@ -73,7 +90,9 @@ export default function GoogleTranslateScript() {
         iframe.goog-te-banner-frame { display: none !important; height: 0 !important; width: 0 !important; }
         .skiptranslate { display: none !important; }
         body > .skiptranslate { display: none !important; }
-      `}} />
+      `,
+        }}
+      />
     </>
   );
 }

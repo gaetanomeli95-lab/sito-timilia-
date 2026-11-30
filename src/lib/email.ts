@@ -293,3 +293,40 @@ export async function sendOrderStatusUpdateEmail(
     return false;
   }
 }
+
+export async function sendNewsletterConfirmationEmail(toEmail: string, confirmUrl: string): Promise<boolean> {
+  if (!resend) return false;
+
+  const content = `
+    <p style="color: #aaa; font-size: 14px; line-height: 1.6; margin-bottom: 24px;">
+      Ciao,<br/><br/>
+      qualcuno (speriamo tu!) ha chiesto di ricevere la newsletter di TIMILIA a questo indirizzo.
+      Per confermare basta un clic:
+    </p>
+    <div style="text-align: center; margin: 32px 0;">
+      <a href="${confirmUrl}" style="display: inline-block; padding: 14px 28px; border-radius: 999px; background: #c8a97e; color: #111111; font-size: 13px; letter-spacing: 0.15em; text-transform: uppercase; text-decoration: none;">
+        Conferma l'iscrizione
+      </a>
+    </div>
+    <p style="color: #666; font-size: 12px; line-height: 1.5; text-align: center;">
+      Se non sei stato tu, ignora questa email: senza conferma non ti scriveremo.
+    </p>
+  `;
+
+  try {
+    const { error } = await resend.emails.send({
+      from: `TIMILIA <${FROM_EMAIL}>`,
+      to: toEmail,
+      subject: "Conferma la tua iscrizione alla newsletter TIMILIA",
+      html: emailShell("Un'ultima conferma", content),
+    });
+    if (error) {
+      console.error("Resend error:", error);
+      return false;
+    }
+    return true;
+  } catch (err) {
+    console.error("Email send error:", err);
+    return false;
+  }
+}

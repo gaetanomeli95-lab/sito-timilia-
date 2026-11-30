@@ -41,14 +41,19 @@ export default function HeroSection() {
     if (!storyOpen) return;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setStoryOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", onKey);
     };
   }, [storyOpen]);
 
   return (
     <>
-      <section id="hero" className="relative h-[100svh] w-full overflow-hidden bg-black">
+      <section id="hero" className="relative min-h-[100svh] w-full overflow-hidden bg-black">
         <div className="absolute inset-0">
           <picture className="absolute inset-0 block h-full w-full">
             <source media="(min-width: 768px)" type="image/webp" srcSet={HERO_DESKTOP_WEBP} />
@@ -70,7 +75,7 @@ export default function HeroSection() {
           <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent via-[#080807]/60 to-[#080807] md:h-64" />
         </div>
 
-        <div className="relative z-10 mx-auto flex h-full w-full max-w-[1600px] items-end px-6 pb-20 pt-28 md:items-center md:px-10 md:pb-12 lg:px-16 xl:px-24">
+        <div className="relative z-10 mx-auto flex min-h-[100svh] w-full max-w-[1600px] items-end px-6 pb-20 pt-28 md:items-center md:px-10 md:pb-12 lg:px-16 xl:px-24 landscape:max-lg:items-start landscape:max-lg:pb-14 landscape:max-lg:pt-24">
           <motion.div
             initial={{ opacity: 0, y: reduceMotion ? 0 : 24 }}
             animate={{ opacity: 1, y: 0 }}

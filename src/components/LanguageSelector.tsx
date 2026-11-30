@@ -19,9 +19,12 @@ function FlagIcon({ code, size = 18 }: { code: string; size?: number }) {
   const w = size;
   const h = Math.round(size * 0.75);
   return (
+    // Bandierine SVG minuscole: non serve l'ottimizzazione di next/image
+    // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={`https://flagcdn.com/w40/${code}.png`}
-      alt={code}
+      src={`/flags/${code}.svg`}
+      alt=""
+      aria-hidden="true"
       width={w}
       height={h}
       loading="lazy"
@@ -56,10 +59,8 @@ export default function LanguageSelector() {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const saved = localStorage.getItem("timilia_lang");
-    const cookieLang = getGoogTransCookie();
-    const lang = saved || cookieLang || "it";
-    setCurrentLang(lang);
+    // La lingua vera è quella del cookie di Google Translate
+    setCurrentLang(getGoogTransCookie());
   }, []);
 
   useEffect(() => {
@@ -74,7 +75,11 @@ export default function LanguageSelector() {
 
   const selectLanguage = (code: string) => {
     setCurrentLang(code);
-    localStorage.setItem("timilia_lang", code);
+    try {
+      localStorage.setItem("timilia_lang", code);
+    } catch {
+      // storage opzionale
+    }
     setOpen(false);
     setGoogTransCookie(code);
     // Reload page so Google Translate picks up the cookie
@@ -88,7 +93,8 @@ export default function LanguageSelector() {
       <button
         onClick={() => setOpen(!open)}
         className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-white/15 bg-white/[0.06] hover:border-gold/50 hover:bg-gold/10 transition-all"
-        aria-label="Select language"
+        aria-label="Scegli la lingua"
+        aria-expanded={open}
       >
         <FlagIcon code={current.svg} size={18} />
         <span className="text-[10px] tracking-wide font-medium text-foreground/80">{current.code.toUpperCase().replace("ZH-CN", "ZH")}</span>

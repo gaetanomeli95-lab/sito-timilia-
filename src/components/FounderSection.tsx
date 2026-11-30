@@ -147,7 +147,6 @@ export default function FounderSection() {
                 fill
                 className="object-cover"
                 sizes="(max-width: 768px) 100vw, 640px"
-                priority
               />
             </motion.div>
 

@@ -1,36 +1,49 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# TIMILIA – sito della pizzeria
 
-## Getting Started
+Sito di **Timilia – Pizza di Sicilia**, Via Maqueda 221, Palermo → [pizzeriatimilia.com](https://pizzeriatimilia.com)
 
-First, run the development server:
+Fatto con Next.js 14 (App Router), Tailwind CSS, Framer Motion e GSAP.
+Pubblicato su **Vercel**: ogni push su `main` va online; ogni altro ramo crea un'anteprima.
+
+## Pagine
+
+| Pagina | Cosa contiene |
+| --- | --- |
+| `/` | Home: intro video, storia, esperienza, TERA, pizza, fondatore, recensioni, mappa |
+| `/la-nostra-pizza` | Il racconto della pizza, con la Bufalina che si compone scorrendo |
+| `/tera` | Il progetto senza glutine TERA |
+| `/faq`, `/privacy`, `/cookie`, `/termini` | Pagine informative |
+| `/account`, `/admin` | Area clienti e pannello amministratore (Supabase) |
+| `/newsletter` | Conferma dell'iscrizione alla newsletter |
+
+## Lavorarci in locale
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev      # http://localhost:3000
+npm run build    # controlla che tutto compili prima di pubblicare
+npm run lint
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Variabili d'ambiente (su Vercel → Settings → Environment Variables)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Nome | A cosa serve |
+| --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Area clienti |
+| `SUPABASE_SERVICE_ROLE_KEY` | API del server (admin, recensioni, newsletter) |
+| `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `ADMIN_EMAIL` | Invio email |
+| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Shop TERA (al momento spento) |
+| `NEWSLETTER_SECRET` *(facoltativa)* | Firma i link di conferma newsletter; se manca usa la service role key |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Senza le variabili Supabase il sito si vede lo stesso: manca solo l'area clienti.
 
-## Learn More
+## Database (Supabase → SQL Editor)
 
-To learn more about Next.js, take a look at the following resources:
+- `supabase_security_fix.sql` – **da eseguire**: impedisce agli utenti di modificare il proprio profilo dal browser (compreso `is_admin`).
+- `supabase_optimization.sql` – indici e regole di accesso.
+- `supabase_favorites.sql` – colonna preferiti.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Cartelle
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `public/images` – solo le immagini usate dal sito.
+- `archivio/` – foto non usate, conservate ma non pubblicate (vedi `archivio/LEGGIMI.md`).

@@ -61,10 +61,15 @@ export async function POST(request: NextRequest) {
         status: "paid",
       };
 
-      void Promise.all([
+      // Aspettiamo l'invio prima di rispondere: su Vercel la funzione si ferma
+      // appena risponde e le email "in sospeso" andrebbero perse.
+      const results = await Promise.allSettled([
         sendOrderConfirmationEmail(emailData),
         sendOrderNotificationToAdmin(emailData),
-      ]).catch((err) => console.error("Email send error:", err));
+      ]);
+      results.forEach((result) => {
+        if (result.status === "rejected") console.error("Email send error:", result.reason);
+      });
     }
   }
 

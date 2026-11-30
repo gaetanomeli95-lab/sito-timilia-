@@ -136,6 +136,8 @@ export default function AdminPage() {
       setLoading(false);
     };
     checkAuth();
+    // Controllo accesso e caricamento dati: va fatto una sola volta all'apertura
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [router]);
 
   const loadReviews = async (token?: string) => {
