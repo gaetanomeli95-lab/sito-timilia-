@@ -82,7 +82,17 @@ export default function Navbar() {
   }, [menuOpen]);
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 50);
+    // Aggiorna lo stato solo quando cambia davvero (sopra/sotto i 50px):
+    // prima il menu si ridisegnava a ogni singolo movimento della rotella.
+    let current: boolean | null = null;
+    const handleScroll = () => {
+      const next = window.scrollY > 50;
+      if (next !== current) {
+        current = next;
+        setScrolled(next);
+      }
+    };
+    handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
