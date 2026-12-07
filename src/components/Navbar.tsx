@@ -14,6 +14,7 @@ const navLinks = [
   { href: "#hero", label: "Home", type: "anchor" },
   { href: "#ambient", label: "Esperienza", type: "anchor" },
   { href: "#tera", label: "Tera", type: "anchor" },
+  { href: "/tera/ricette", label: "Ricette", type: "route" },
   { href: "/la-nostra-pizza", label: "La Pizza", type: "route" },
   { href: "#recensioni", label: "Recensioni", type: "anchor" },
   { href: "/faq", label: "FAQ", type: "route" },
@@ -203,11 +204,13 @@ export default function Navbar() {
             <div className="hidden min-[1100px]:flex items-center gap-8">
               {navLinks.map((link) => {
                 const isActive =
-                  link.type === "anchor" && activeSection === link.href.replace("#", "");
+                  link.type === "route"
+                    ? pathname?.startsWith(link.href)
+                    : isHomePage && activeSection === link.href.replace("#", "");
                 return (
                   <a
                     key={link.href}
-                    href={isHomePage ? link.href : `/${link.href}`}
+                    href={isHomePage || link.type === "route" ? link.href : `/${link.href}`}
                     onClick={(e) => handleNavClick(e, link)}
                     className={`relative text-xs tracking-[0.15em] uppercase transition-colors duration-300 group ${
                       isActive ? "text-gold" : "text-foreground/70 hover:text-gold"
@@ -320,11 +323,13 @@ export default function Navbar() {
             <div className="flex min-h-full flex-col items-center justify-center gap-8 landscape:max-lg:gap-4 landscape:max-lg:py-14">
               {navLinks.map((link, i) => {
                 const isActive =
-                  link.type === "anchor" && activeSection === link.href.replace("#", "");
+                  link.type === "route"
+                    ? pathname?.startsWith(link.href)
+                    : isHomePage && activeSection === link.href.replace("#", "");
                 return (
                   <motion.a
                     key={link.href}
-                    href={isHomePage ? link.href : `/${link.href}`}
+                    href={isHomePage || link.type === "route" ? link.href : `/${link.href}`}
                     onClick={(e) => handleNavClick(e, link)}
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
