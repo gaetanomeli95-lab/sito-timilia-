@@ -26,7 +26,7 @@ function Recipe({ recipe, index }: { recipe: (typeof teraRecipes)[number]; index
     ...(recipe.rice ? [["Farina di riso per lavorazione", "q.b."]] : []),
   ];
   return (
-    <article id={recipe.id} className="scroll-mt-24 print:break-before-page">
+    <article id={recipe.id} className="scroll-mt-24">
       <div className="flex items-center gap-4 text-[11px] uppercase tracking-[0.3em] text-[#5a6957]">
         <span>0{index + 1}</span><span className="h-px w-9 bg-[#5a6957]/40" /> Ricetta professionale
       </div>
@@ -89,7 +89,7 @@ export default function TeraRecipes() {
   const select = (i: number) => {
     setActive(i);
     window.history.replaceState(null,"","#"+teraRecipes[i].id);
-    requestAnimationFrame(()=>document.getElementById("ricetta")?.scrollIntoView({behavior:reduce?"instant":"smooth",block:"start"}));
+    requestAnimationFrame(()=>document.getElementById("ricetta")?.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"}));
   };
   return (
     <div className="bg-[#f4f1ea] text-[#262b25]">
