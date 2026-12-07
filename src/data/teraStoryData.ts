@@ -233,6 +233,7 @@ export const people = {
 export const closing = {
   lines: ["Conosciamo la terra.", "Lavoriamo la materia.", "Facciamo pizza."],
   links: [
+    { label: "Le ricette TERA", href: "/tera/ricette" },
     { label: "La nostra pizza", href: "/la-nostra-pizza" },
     { label: "Dove trovarci", href: "/#contatti" },
   ],
